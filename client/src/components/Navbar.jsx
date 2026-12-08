@@ -26,6 +26,8 @@ export default function Navbar({
   const menuRef = useRef(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isBangladeshi = cvData.styleMode === 'bangladeshi';
+  const isInternational = cvData.styleMode === 'international';
+  const isChinese = cvData.styleMode === 'chinese';
 
   // Close mobile dropdown menu on click outside
   useEffect(() => {
@@ -123,7 +125,7 @@ export default function Navbar({
           <button
             onClick={() => onSwitchStyle ? onSwitchStyle('international') : setCvData(prev => ({ ...prev, styleMode: 'international' }))}
             className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
-              !isBangladeshi 
+              isInternational 
                 ? 'bg-blue-600 text-white shadow-xs' 
                 : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
             }`}
@@ -131,6 +133,20 @@ export default function Navbar({
             <span>🌍</span>
             <span className="hidden sm:inline">International Style</span>
             <span className="sm:hidden">Intl</span>
+          </button>
+          <button
+            onClick={() => onSwitchStyle ? onSwitchStyle('chinese') : setCvData(prev => ({ ...prev, styleMode: 'chinese' }))}
+            className={`px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
+              isChinese 
+                ? 'bg-red-600 text-white shadow-xs' 
+                : 'text-slate-300 hover:text-white hover:bg-slate-700/60'
+            }`}
+            title="Chinese CV (China Standard)"
+          >
+            <span>🇨🇳</span>
+            <span className="hidden md:inline">Chinese CV (China Standard)</span>
+            <span className="hidden sm:inline md:hidden">Chinese CV</span>
+            <span className="sm:hidden">CN</span>
           </button>
         </div>
 

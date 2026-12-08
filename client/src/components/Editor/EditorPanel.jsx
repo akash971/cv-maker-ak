@@ -3,7 +3,9 @@ import { User, Layers, Palette, Sparkles, RotateCcw } from 'lucide-react';
 import PersonalInfoEditor from './PersonalInfoEditor';
 import SectionsManager from './SectionsManager';
 import StyleCustomizer from './StyleCustomizer';
+import ChineseCvEditor from './ChineseCvEditor';
 import { BANGLADESHI_DEMO, INTERNATIONAL_DEMO } from '../../data/defaultTemplates';
+import { CHINESE_DEMO } from '../../data/chineseTemplateDefaults';
 
 export default function EditorPanel({ 
   cvData, 
@@ -26,10 +28,13 @@ export default function EditorPanel({
     { id: 'style', label: '3. Look & Style', shortLabel: '3. Style', icon: Palette, color: 'text-purple-600' },
   ];
 
+  const isChineseMode = cvData.styleMode === 'chinese';
+
   const handleLoadSampleData = () => {
     const isCurrentBD = cvData.styleMode === 'bangladeshi';
-    const sample = isCurrentBD ? BANGLADESHI_DEMO : INTERNATIONAL_DEMO;
-    const styleName = isCurrentBD ? 'Bangladeshi' : 'International';
+    const isCurrentCN = cvData.styleMode === 'chinese';
+    const sample = isCurrentCN ? CHINESE_DEMO : isCurrentBD ? BANGLADESHI_DEMO : INTERNATIONAL_DEMO;
+    const styleName = isCurrentCN ? 'Chinese CV (China Standard)' : isCurrentBD ? 'Bangladeshi' : 'International';
 
     const confirmed = window.confirm(
       `Load sample ${styleName} CV sections?\n\nDon't worry: your personal name and contact info will be kept safe, and a backup snapshot will be created so you can undo anytime!`
@@ -59,6 +64,7 @@ export default function EditorPanel({
       const hasUploadedPhoto = typeof cvData.design?.photo?.url === 'string' && cvData.design.photo.url.startsWith('data:image/');
 
       setCvData({
+        ...(isCurrentCN ? cvData : {}),
         ...sample,
         styleMode: cvData.styleMode || sample.styleMode,
         personal: preservedPersonal,
@@ -119,7 +125,7 @@ export default function EditorPanel({
               type="button"
               onClick={() => onSwitchStyle ? onSwitchStyle('international') : setCvData(prev => ({ ...prev, styleMode: 'international' }))}
               className={`px-2 sm:px-2.5 py-1 rounded-md text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
-                cvData.styleMode !== 'bangladeshi'
+                cvData.styleMode === 'international'
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
               }`}
@@ -128,6 +134,20 @@ export default function EditorPanel({
               <span>🌍</span>
               <span className="hidden xs:inline">Intl Style</span>
               <span className="xs:hidden">Intl</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSwitchStyle ? onSwitchStyle('chinese') : setCvData(prev => ({ ...prev, styleMode: 'chinese' }))}
+              className={`px-2 sm:px-2.5 py-1 rounded-md text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
+                cvData.styleMode === 'chinese'
+                  ? 'bg-red-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+              }`}
+              title="Switch to Chinese CV (China Standard)"
+            >
+              <span>🇨🇳</span>
+              <span className="hidden sm:inline">Chinese CV (China Standard)</span>
+              <span className="sm:hidden">CN</span>
             </button>
           </div>
 
@@ -160,15 +180,29 @@ export default function EditorPanel({
       {/* Editor Content Body */}
       <div className="flex-1 overflow-y-auto p-3 sm:p-5">
         {activeTab === 'personal' && (
-          <PersonalInfoEditor cvData={cvData} setCvData={setCvData} />
+          isChineseMode ? (
+            <ChineseCvEditor cvData={cvData} setCvData={setCvData} mode="header" />
+          ) : (
+            <PersonalInfoEditor cvData={cvData} setCvData={setCvData} />
+          )
         )}
         {activeTab === 'sections' && (
-          <SectionsManager 
-            cvData={cvData} 
-            setCvData={setCvData} 
-            openSectionId={activeSectionId}
-            setOpenSectionId={setActiveSectionId}
-          />
+          isChineseMode ? (
+            <ChineseCvEditor
+              cvData={cvData}
+              setCvData={setCvData}
+              mode="sections"
+              openSectionId={activeSectionId}
+              setOpenSectionId={setActiveSectionId}
+            />
+          ) : (
+            <SectionsManager 
+              cvData={cvData} 
+              setCvData={setCvData} 
+              openSectionId={activeSectionId}
+              setOpenSectionId={setActiveSectionId}
+            />
+          )
         )}
         {activeTab === 'style' && (
           <StyleCustomizer cvData={cvData} setCvData={setCvData} />

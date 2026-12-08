@@ -114,6 +114,13 @@ export default function App() {
           nextDesign.fontFamily = 'Inter';
         }
         nextDesign.headingStyle = nextDesign.headingStyle || 'modern-left-border';
+      } else if (targetMode === 'chinese') {
+        if (!nextDesign.accentColor || nextDesign.accentColor === '#4b5563') {
+          nextDesign.accentColor = '#1e3a8a';
+        }
+        if (!nextDesign.fontFamily || nextDesign.fontFamily === 'Calibri') {
+          nextDesign.fontFamily = 'Inter';
+        }
       } else {
         // Bangladeshi mode
         if (!nextDesign.fontFamily || nextDesign.fontFamily === 'Inter') {

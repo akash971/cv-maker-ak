@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ZoomIn, ZoomOut, Printer, Download } from 'lucide-react';
 import BangladeshiTemplate from './BangladeshiTemplate';
 import InternationalTemplate from './InternationalTemplate';
+import ChineseTemplate from './ChineseTemplate';
 import { preProcessCvData } from '../../utils/cvPreProcessor';
 
 export default function PreviewPanel({ 
@@ -103,6 +104,8 @@ export default function PreviewPanel({
   };
 
   const isBangladeshi = cvData.styleMode === 'bangladeshi';
+  const isInternational = cvData.styleMode === 'international';
+  const isChinese = cvData.styleMode === 'chinese';
 
   return (
     <div className="flex flex-col h-full bg-slate-200/90 border-l border-slate-300">
@@ -125,7 +128,7 @@ export default function PreviewPanel({
           <button
             onClick={() => onSwitchStyle ? onSwitchStyle('international') : setCvData(prev => ({ ...prev, styleMode: 'international' }))}
             className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
-              !isBangladeshi 
+              isInternational 
                 ? 'bg-blue-600 text-white shadow-xs' 
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
             }`}
@@ -133,6 +136,19 @@ export default function PreviewPanel({
             <span>🌍</span>
             <span className="hidden xs:inline">International</span>
             <span className="xs:hidden">Intl</span>
+          </button>
+          <button
+            onClick={() => onSwitchStyle ? onSwitchStyle('chinese') : setCvData(prev => ({ ...prev, styleMode: 'chinese' }))}
+            className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${
+              isChinese 
+                ? 'bg-red-600 text-white shadow-xs' 
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+            }`}
+            title="Chinese CV (China Standard)"
+          >
+            <span>🇨🇳</span>
+            <span className="hidden sm:inline">Chinese CV (China Standard)</span>
+            <span className="sm:hidden">CN</span>
           </button>
         </div>
 
@@ -223,6 +239,11 @@ export default function PreviewPanel({
             {isBangladeshi ? (
               <BangladeshiTemplate 
                 cvData={sanitizedCvData} 
+                activeSectionId={activeSectionId}
+              />
+            ) : isChinese ? (
+              <ChineseTemplate
+                cvData={sanitizedCvData}
                 activeSectionId={activeSectionId}
               />
             ) : (

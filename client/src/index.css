@@ -48,6 +48,9 @@
 .font-garamond {
   font-family: "EB Garamond", Garamond, "Times New Roman", serif;
 }
+.font-chinese-sans {
+  font-family: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", Arial, sans-serif;
+}
 
 /* Print styling for professional A4 output */
 @media print {
@@ -182,6 +185,17 @@
   .ring-pulse-highlight {
     animation: none !important;
     box-shadow: none !important;
+  }
+
+  /* Strict 1-Page A4 Print Preservation for Chinese CV (China Standard) */
+  .cv-sheet-preview:has(.chinese-cv-page) {
+    padding: 9mm 12mm !important;
+    height: 297mm !important;
+    max-height: 297mm !important;
+    overflow: hidden !important;
+  }
+  .chinese-cv-page {
+    padding: 0 !important;
   }
 }
 

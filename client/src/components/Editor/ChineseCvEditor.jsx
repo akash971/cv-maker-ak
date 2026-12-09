@@ -16,11 +16,11 @@ import {
   GraduationCap,
   FolderGit2,
   Sparkles,
-  Wrench,
   Users,
   Award
 } from 'lucide-react';
 import { resolveChineseCvData } from '../../data/chineseTemplateDefaults';
+import { LinkedinIcon, GithubIcon } from '../Common/Icons';
 
 let cnIdCounter = 1;
 const nextCnId = (prefix) => `${prefix}_${cnIdCounter++}`;
@@ -344,6 +344,52 @@ export default function ChineseCvEditor({
             </div>
 
             <div>
+              <div className="flex items-center gap-1 mb-1">
+                <LinkedinIcon className="w-3 h-3 text-blue-600 shrink-0" />
+                <input
+                  type="text"
+                  value={labels.linkedinLabel}
+                  onChange={(e) => updateLabel('linkedinLabel', e.target.value)}
+                  placeholder="LinkedIn (optional label)"
+                  title="Edit LinkedIn label shown on CV (leave blank for icon + link only)"
+                  className="flex-1 text-[11px] font-bold text-slate-700 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
+              </div>
+              <input
+                id="field-linkedin"
+                data-field-key="linkedin"
+                type="text"
+                value={personal.linkedin || ''}
+                onChange={(e) => updatePersonal('linkedin', e.target.value)}
+                placeholder="e.g. linkedin.com/in/yourprofile"
+                className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-blue-500"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center gap-1 mb-1">
+                <GithubIcon className="w-3 h-3 text-slate-800 shrink-0" />
+                <input
+                  type="text"
+                  value={labels.githubLabel}
+                  onChange={(e) => updateLabel('githubLabel', e.target.value)}
+                  placeholder="GitHub (optional label)"
+                  title="Edit GitHub label shown on CV (leave blank for icon + link only)"
+                  className="flex-1 text-[11px] font-bold text-slate-700 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
+              </div>
+              <input
+                id="field-github"
+                data-field-key="github"
+                type="text"
+                value={personal.github || ''}
+                onChange={(e) => updatePersonal('github', e.target.value)}
+                placeholder="e.g. github.com/yourusername"
+                className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-blue-500"
+              />
+            </div>
+
+            <div>
               <label className="block text-[11px] font-bold text-slate-700 mb-1 flex items-center gap-1.5">
                 <MapPin className="w-3 h-3 text-amber-500" />
                 <span>Current Location (现居地)</span>
@@ -533,7 +579,7 @@ export default function ChineseCvEditor({
     projects,
     chineseEducation,
     chineseExtracurricular,
-    chineseSkillsLanguages,
+    chineseLanguages,
     chineseReferences
   } = resolved;
 
@@ -723,12 +769,22 @@ export default function ChineseCvEditor({
     );
   };
 
-  // Skills & Languages handler
-  const updateSkillsLang = (field, val) => {
-    updateChineseRoot('chineseSkillsLanguages', {
-      ...chineseSkillsLanguages,
-      [field]: val
-    });
+  // Languages handlers
+  const updateLanguage = (idx, field, val) => {
+    const next = chineseLanguages.map((l, i) => (i === idx ? { ...l, [field]: val } : l));
+    updateChineseRoot('chineseLanguages', next);
+  };
+  const addLanguage = () => {
+    updateChineseRoot('chineseLanguages', [
+      ...chineseLanguages,
+      { id: nextCnId('cn_lang'), label: '', proficiency: '' }
+    ]);
+  };
+  const removeLanguage = (idx) => {
+    updateChineseRoot(
+      'chineseLanguages',
+      chineseLanguages.filter((_, i) => i !== idx)
+    );
   };
 
   // References handlers
@@ -843,41 +899,43 @@ export default function ChineseCvEditor({
           activeOpenId === 'cn_summary' ? 'border-blue-400 bg-white ring-2 ring-blue-100' : 'border-slate-200 bg-slate-50/80'
         } ${!showSummary ? 'opacity-55' : ''}`}
       >
-        <button
-          type="button"
+        <div
           onClick={() => toggleAccordion('cn_summary')}
-          className="w-full p-3 flex items-center justify-between text-left cursor-pointer"
+          className="w-full p-3 flex items-center justify-between gap-2 text-left cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-blue-600" />
-            <div>
-              <div className="text-xs font-bold text-slate-800">
-                1. {[labels.summaryZh, labels.summaryEn].filter(Boolean).join(' / ') || 'Summary'}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                <span className="text-xs font-bold text-slate-800">1.</span>
+                <input
+                  type="text"
+                  value={labels.summaryZh}
+                  onChange={(e) => updateLabel('summaryZh', e.target.value)}
+                  placeholder="个人优势"
+                  title="Click to edit primary heading"
+                  className="w-24 sm:w-28 text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
+                <span className="text-xs text-slate-400">/</span>
+                <input
+                  type="text"
+                  value={labels.summaryEn}
+                  onChange={(e) => updateLabel('summaryEn', e.target.value)}
+                  placeholder="Professional Summary"
+                  title="Click to edit secondary heading"
+                  className="flex-1 min-w-[90px] text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
               </div>
-              <div className="text-[10px] text-slate-400">{showSummary ? 'Visible on CV' : 'Hidden via toggle'}</div>
+              <div className="text-[10px] text-slate-400 mt-0.5">
+                {showSummary ? 'Visible on CV' : 'Hidden via toggle'} • Click title above to rename
+              </div>
             </div>
           </div>
-          <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${activeOpenId === 'cn_summary' ? 'rotate-90' : ''}`} />
-        </button>
+          <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${activeOpenId === 'cn_summary' ? 'rotate-90' : ''}`} />
+        </div>
 
         {activeOpenId === 'cn_summary' && (
           <div className="p-3 border-t border-slate-100 space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                value={labels.summaryZh}
-                onChange={(e) => updateLabel('summaryZh', e.target.value)}
-                placeholder="Primary heading (e.g. 个人优势)"
-                className="text-xs font-bold px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-              <input
-                type="text"
-                value={labels.summaryEn}
-                onChange={(e) => updateLabel('summaryEn', e.target.value)}
-                placeholder="Secondary heading (e.g. Professional Summary)"
-                className="text-xs px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-            </div>
             <p className="text-[11px] text-slate-500">
               Write a concise 3–4 line summary, or start each line with <code>-</code> for bulleted highlights.
             </p>
@@ -900,43 +958,43 @@ export default function ChineseCvEditor({
           activeOpenId === 'cn_competencies' ? 'border-blue-400 bg-white ring-2 ring-blue-100' : 'border-slate-200 bg-slate-50/80'
         } ${!showCompetencies ? 'opacity-55' : ''}`}
       >
-        <button
-          type="button"
+        <div
           onClick={() => toggleAccordion('cn_competencies')}
-          className="w-full p-3 flex items-center justify-between text-left cursor-pointer"
+          className="w-full p-3 flex items-center justify-between gap-2 text-left cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-indigo-600" />
-            <div>
-              <div className="text-xs font-bold text-slate-800">
-                2. {[labels.competenciesZh, labels.competenciesEn].filter(Boolean).join(' / ') || 'Core Competencies'}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <Layers className="w-4 h-4 text-indigo-600 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                <span className="text-xs font-bold text-slate-800">2.</span>
+                <input
+                  type="text"
+                  value={labels.competenciesZh}
+                  onChange={(e) => updateLabel('competenciesZh', e.target.value)}
+                  placeholder="核心竞争力"
+                  title="Click to edit primary heading"
+                  className="w-24 sm:w-28 text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
+                <span className="text-xs text-slate-400">/</span>
+                <input
+                  type="text"
+                  value={labels.competenciesEn}
+                  onChange={(e) => updateLabel('competenciesEn', e.target.value)}
+                  placeholder="Core Competencies"
+                  title="Click to edit secondary heading"
+                  className="flex-1 min-w-[90px] text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
               </div>
-              <div className="text-[10px] text-slate-400">
-                {showCompetencies ? `${coreCompetencies.length} groups • Visible` : 'Hidden via toggle'}
+              <div className="text-[10px] text-slate-400 mt-0.5">
+                {showCompetencies ? `${coreCompetencies.length} groups • Visible` : 'Hidden via toggle'} • Click title above to rename
               </div>
             </div>
           </div>
-          <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${activeOpenId === 'cn_competencies' ? 'rotate-90' : ''}`} />
-        </button>
+          <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${activeOpenId === 'cn_competencies' ? 'rotate-90' : ''}`} />
+        </div>
 
         {activeOpenId === 'cn_competencies' && (
           <div className="p-3 border-t border-slate-100 space-y-2.5">
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                value={labels.competenciesZh}
-                onChange={(e) => updateLabel('competenciesZh', e.target.value)}
-                placeholder="Primary heading (e.g. 核心竞争力)"
-                className="text-xs font-bold px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-              <input
-                type="text"
-                value={labels.competenciesEn}
-                onChange={(e) => updateLabel('competenciesEn', e.target.value)}
-                placeholder="Secondary heading (e.g. Core Competencies)"
-                className="text-xs px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-            </div>
             {coreCompetencies.map((comp, idx) => (
               <div key={comp.id || idx} className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
                 <div className="flex items-center gap-2">
@@ -985,41 +1043,41 @@ export default function ChineseCvEditor({
           activeOpenId === 'cn_work' ? 'border-blue-400 bg-white ring-2 ring-blue-100' : 'border-slate-200 bg-slate-50/80'
         }`}
       >
-        <button
-          type="button"
+        <div
           onClick={() => toggleAccordion('cn_work')}
-          className="w-full p-3 flex items-center justify-between text-left cursor-pointer"
+          className="w-full p-3 flex items-center justify-between gap-2 text-left cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            <Briefcase className="w-4 h-4 text-emerald-600" />
-            <div>
-              <div className="text-xs font-bold text-slate-800">
-                3. {[labels.workZh, labels.workEn].filter(Boolean).join(' / ') || 'Work Experience'}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <Briefcase className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                <span className="text-xs font-bold text-slate-800">3.</span>
+                <input
+                  type="text"
+                  value={labels.workZh}
+                  onChange={(e) => updateLabel('workZh', e.target.value)}
+                  placeholder="工作经历"
+                  title="Click to edit primary heading"
+                  className="w-24 sm:w-28 text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
+                <span className="text-xs text-slate-400">/</span>
+                <input
+                  type="text"
+                  value={labels.workEn}
+                  onChange={(e) => updateLabel('workEn', e.target.value)}
+                  placeholder="Work Experience"
+                  title="Click to edit secondary heading"
+                  className="flex-1 min-w-[90px] text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
               </div>
-              <div className="text-[10px] text-slate-400">{chineseWorkExperience.length} entries</div>
+              <div className="text-[10px] text-slate-400 mt-0.5">{chineseWorkExperience.length} entries • Click title above to rename</div>
             </div>
           </div>
-          <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${activeOpenId === 'cn_work' ? 'rotate-90' : ''}`} />
-        </button>
+          <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${activeOpenId === 'cn_work' ? 'rotate-90' : ''}`} />
+        </div>
 
         {activeOpenId === 'cn_work' && (
           <div className="p-3 border-t border-slate-100 space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                value={labels.workZh}
-                onChange={(e) => updateLabel('workZh', e.target.value)}
-                placeholder="Primary heading (e.g. 工作经历)"
-                className="text-xs font-bold px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-              <input
-                type="text"
-                value={labels.workEn}
-                onChange={(e) => updateLabel('workEn', e.target.value)}
-                placeholder="Secondary heading (e.g. Work Experience)"
-                className="text-xs px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-            </div>
             {chineseWorkExperience.map((work, idx) => (
               <div key={work.id || idx} className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
@@ -1120,41 +1178,41 @@ export default function ChineseCvEditor({
           activeOpenId === 'cn_projects' ? 'border-blue-400 bg-white ring-2 ring-blue-100' : 'border-slate-200 bg-slate-50/80'
         }`}
       >
-        <button
-          type="button"
+        <div
           onClick={() => toggleAccordion('cn_projects')}
-          className="w-full p-3 flex items-center justify-between text-left cursor-pointer"
+          className="w-full p-3 flex items-center justify-between gap-2 text-left cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            <FolderGit2 className="w-4 h-4 text-purple-600" />
-            <div>
-              <div className="text-xs font-bold text-slate-800">
-                4. {[labels.projectsZh, labels.projectsEn].filter(Boolean).join(' / ') || 'Project Experience'}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <FolderGit2 className="w-4 h-4 text-purple-600 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                <span className="text-xs font-bold text-slate-800">4.</span>
+                <input
+                  type="text"
+                  value={labels.projectsZh}
+                  onChange={(e) => updateLabel('projectsZh', e.target.value)}
+                  placeholder="项目经历"
+                  title="Click to edit primary heading"
+                  className="w-24 sm:w-28 text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
+                <span className="text-xs text-slate-400">/</span>
+                <input
+                  type="text"
+                  value={labels.projectsEn}
+                  onChange={(e) => updateLabel('projectsEn', e.target.value)}
+                  placeholder="Project Experience"
+                  title="Click to edit secondary heading"
+                  className="flex-1 min-w-[90px] text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
               </div>
-              <div className="text-[10px] text-slate-400">{projects.length} projects</div>
+              <div className="text-[10px] text-slate-400 mt-0.5">{projects.length} projects • Click title above to rename</div>
             </div>
           </div>
-          <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${activeOpenId === 'cn_projects' ? 'rotate-90' : ''}`} />
-        </button>
+          <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${activeOpenId === 'cn_projects' ? 'rotate-90' : ''}`} />
+        </div>
 
         {activeOpenId === 'cn_projects' && (
           <div className="p-3 border-t border-slate-100 space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                value={labels.projectsZh}
-                onChange={(e) => updateLabel('projectsZh', e.target.value)}
-                placeholder="Primary heading (e.g. 项目经历)"
-                className="text-xs font-bold px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-              <input
-                type="text"
-                value={labels.projectsEn}
-                onChange={(e) => updateLabel('projectsEn', e.target.value)}
-                placeholder="Secondary heading (e.g. Project Experience)"
-                className="text-xs px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-            </div>
             {projects.map((proj, idx) => (
               <div key={proj.id || idx} className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
@@ -1248,41 +1306,41 @@ export default function ChineseCvEditor({
           activeOpenId === 'cn_education' ? 'border-blue-400 bg-white ring-2 ring-blue-100' : 'border-slate-200 bg-slate-50/80'
         }`}
       >
-        <button
-          type="button"
+        <div
           onClick={() => toggleAccordion('cn_education')}
-          className="w-full p-3 flex items-center justify-between text-left cursor-pointer"
+          className="w-full p-3 flex items-center justify-between gap-2 text-left cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            <GraduationCap className="w-4 h-4 text-amber-600" />
-            <div>
-              <div className="text-xs font-bold text-slate-800">
-                5. {[labels.educationZh, labels.educationEn].filter(Boolean).join(' / ') || 'Education'}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <GraduationCap className="w-4 h-4 text-amber-600 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                <span className="text-xs font-bold text-slate-800">5.</span>
+                <input
+                  type="text"
+                  value={labels.educationZh}
+                  onChange={(e) => updateLabel('educationZh', e.target.value)}
+                  placeholder="教育经历"
+                  title="Click to edit primary heading"
+                  className="w-24 sm:w-28 text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
+                <span className="text-xs text-slate-400">/</span>
+                <input
+                  type="text"
+                  value={labels.educationEn}
+                  onChange={(e) => updateLabel('educationEn', e.target.value)}
+                  placeholder="Education"
+                  title="Click to edit secondary heading"
+                  className="flex-1 min-w-[90px] text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
               </div>
-              <div className="text-[10px] text-slate-400">{chineseEducation.length} entries</div>
+              <div className="text-[10px] text-slate-400 mt-0.5">{chineseEducation.length} entries • Click title above to rename</div>
             </div>
           </div>
-          <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${activeOpenId === 'cn_education' ? 'rotate-90' : ''}`} />
-        </button>
+          <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${activeOpenId === 'cn_education' ? 'rotate-90' : ''}`} />
+        </div>
 
         {activeOpenId === 'cn_education' && (
           <div className="p-3 border-t border-slate-100 space-y-2.5">
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                value={labels.educationZh}
-                onChange={(e) => updateLabel('educationZh', e.target.value)}
-                placeholder="Primary heading (e.g. 教育经历)"
-                className="text-xs font-bold px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-              <input
-                type="text"
-                value={labels.educationEn}
-                onChange={(e) => updateLabel('educationEn', e.target.value)}
-                placeholder="Secondary heading (e.g. Education)"
-                className="text-xs px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-            </div>
             {chineseEducation.map((edu, idx) => (
               <div key={edu.id || idx} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs">
                 <div className="flex items-center justify-between">
@@ -1348,43 +1406,43 @@ export default function ChineseCvEditor({
           activeOpenId === 'cn_extracurricular' ? 'border-blue-400 bg-white ring-2 ring-blue-100' : 'border-slate-200 bg-slate-50/80'
         } ${!showExtracurricular ? 'opacity-65' : ''}`}
       >
-        <button
-          type="button"
+        <div
           onClick={() => toggleAccordion('cn_extracurricular')}
-          className="w-full p-3 flex items-center justify-between text-left cursor-pointer"
+          className="w-full p-3 flex items-center justify-between gap-2 text-left cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            <Award className="w-4 h-4 text-orange-600" />
-            <div>
-              <div className="text-xs font-bold text-slate-800">
-                6. {[labels.extracurricularZh, labels.extracurricularEn].filter(Boolean).join(' / ') || 'Extracurricular & Leadership'}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <Award className="w-4 h-4 text-orange-600 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                <span className="text-xs font-bold text-slate-800">6.</span>
+                <input
+                  type="text"
+                  value={labels.extracurricularZh}
+                  onChange={(e) => updateLabel('extracurricularZh', e.target.value)}
+                  placeholder="校园与社会实践"
+                  title="Click to edit primary heading"
+                  className="w-24 sm:w-28 text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
+                <span className="text-xs text-slate-400">/</span>
+                <input
+                  type="text"
+                  value={labels.extracurricularEn}
+                  onChange={(e) => updateLabel('extracurricularEn', e.target.value)}
+                  placeholder="Extracurricular & Leadership Activities"
+                  title="Click to edit secondary heading"
+                  className="flex-1 min-w-[90px] text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
               </div>
-              <div className="text-[10px] text-slate-400">
-                {showExtracurricular ? `${chineseExtracurricular.length} activity(ies) • Visible` : 'Hidden (toggle ON above or add an activity)'}
+              <div className="text-[10px] text-slate-400 mt-0.5">
+                {showExtracurricular ? `${chineseExtracurricular.length} activity(ies) • Visible` : 'Hidden (toggle ON above)'} • Click title above to rename
               </div>
             </div>
           </div>
-          <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${activeOpenId === 'cn_extracurricular' ? 'rotate-90' : ''}`} />
-        </button>
+          <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${activeOpenId === 'cn_extracurricular' ? 'rotate-90' : ''}`} />
+        </div>
 
         {activeOpenId === 'cn_extracurricular' && (
           <div className="p-3 border-t border-slate-100 space-y-3 text-xs">
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                value={labels.extracurricularZh}
-                onChange={(e) => updateLabel('extracurricularZh', e.target.value)}
-                placeholder="Primary heading (e.g. 校园与社会实践)"
-                className="text-xs font-bold px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-              <input
-                type="text"
-                value={labels.extracurricularEn}
-                onChange={(e) => updateLabel('extracurricularEn', e.target.value)}
-                placeholder="Secondary heading (e.g. Extracurricular & Leadership Activities)"
-                className="text-xs px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-            </div>
 
             {chineseExtracurricular.map((act, idx) => (
               <div key={act.id || idx} className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
@@ -1472,7 +1530,7 @@ export default function ChineseCvEditor({
         )}
       </div>
 
-      {/* 7. Skills & Languages (技能与语言) */}
+      {/* 7. Languages (语言能力) */}
       <div
         id="editor-section-cn_skills"
         data-editor-section-id="cn_skills"
@@ -1480,73 +1538,81 @@ export default function ChineseCvEditor({
           activeOpenId === 'cn_skills' ? 'border-blue-400 bg-white ring-2 ring-blue-100' : 'border-slate-200 bg-slate-50/80'
         }`}
       >
-        <button
-          type="button"
+        <div
           onClick={() => toggleAccordion('cn_skills')}
-          className="w-full p-3 flex items-center justify-between text-left cursor-pointer"
+          className="w-full p-3 flex items-center justify-between gap-2 text-left cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            <Wrench className="w-4 h-4 text-slate-600" />
-            <div>
-              <div className="text-xs font-bold text-slate-800">
-                7. {[labels.skillsZh, labels.skillsEn].filter(Boolean).join(' / ') || 'Skills & Languages'}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <Globe className="w-4 h-4 text-sky-600 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div
+                className="flex flex-wrap items-center gap-1"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <span className="text-xs font-bold text-slate-800">7.</span>
+                <input
+                  type="text"
+                  value={labels.skillsZh}
+                  onChange={(e) => updateLabel('skillsZh', e.target.value)}
+                  placeholder="语言能力"
+                  title="Click to edit primary heading"
+                  className="w-24 sm:w-28 text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
+                <span className="text-xs text-slate-400">/</span>
+                <input
+                  type="text"
+                  value={labels.skillsEn}
+                  onChange={(e) => updateLabel('skillsEn', e.target.value)}
+                  placeholder="Languages"
+                  title="Click to edit secondary heading"
+                  className="flex-1 min-w-[90px] text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
               </div>
-              <div className="text-[10px] text-slate-400">Technical tools &amp; language proficiency</div>
+              <div className="text-[10px] text-slate-400 mt-0.5">{chineseLanguages.length} language(s) • Click title above to rename</div>
             </div>
           </div>
-          <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${activeOpenId === 'cn_skills' ? 'rotate-90' : ''}`} />
-        </button>
+          <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${activeOpenId === 'cn_skills' ? 'rotate-90' : ''}`} />
+        </div>
 
         {activeOpenId === 'cn_skills' && (
           <div className="p-3 border-t border-slate-100 space-y-2.5 text-xs">
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                value={labels.skillsZh}
-                onChange={(e) => updateLabel('skillsZh', e.target.value)}
-                placeholder="Primary heading (e.g. 技能与语言)"
-                className="text-xs font-bold px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-              <input
-                type="text"
-                value={labels.skillsEn}
-                onChange={(e) => updateLabel('skillsEn', e.target.value)}
-                placeholder="Secondary heading (e.g. Skills & Languages)"
-                className="text-xs px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-            </div>
-            <div>
-              <input
-                type="text"
-                value={labels.toolsLabel}
-                onChange={(e) => updateLabel('toolsLabel', e.target.value)}
-                placeholder="Tools label (e.g. 工具与技术 / Tools)"
-                className="w-full text-[11px] font-semibold text-slate-600 mb-1 px-2 py-0.5 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-              <input
-                type="text"
-                value={chineseSkillsLanguages?.tools || ''}
-                onChange={(e) => updateSkillsLang('tools', e.target.value)}
-                placeholder="e.g. Git, Linux, Docker, AWS/Aliyun, Figma, Jira"
-                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
-              />
-            </div>
-            <div>
-              <input
-                type="text"
-                value={labels.languagesLabel}
-                onChange={(e) => updateLabel('languagesLabel', e.target.value)}
-                placeholder="Languages label (e.g. 语言能力 / Languages)"
-                className="w-full text-[11px] font-semibold text-slate-600 mb-1 px-2 py-0.5 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-              <input
-                type="text"
-                value={chineseSkillsLanguages?.languages || ''}
-                onChange={(e) => updateSkillsLang('languages', e.target.value)}
-                placeholder="e.g. Mandarin Chinese (Native / HSK 6), English (Fluent / IELTS 7.5)"
-                className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white"
-              />
-            </div>
+            {chineseLanguages.map((lang, idx) => (
+              <div key={lang.id || idx} className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={lang.label || ''}
+                    onChange={(e) => updateLanguage(idx, 'label', e.target.value)}
+                    placeholder="Language (e.g. 英语 / English)"
+                    className="flex-1 text-xs font-bold px-2.5 py-1 rounded border border-slate-300 bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeLanguage(idx)}
+                    className="text-slate-400 hover:text-rose-500 p-1 cursor-pointer"
+                    title="Remove language"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <textarea
+                  rows={2}
+                  value={lang.proficiency || ''}
+                  onChange={(e) => updateLanguage(idx, 'proficiency', e.target.value)}
+                  placeholder="Proficiency & details (e.g. Full Professional Proficiency C1/C2...)"
+                  className="w-full text-xs px-2.5 py-1.5 rounded border border-slate-300 bg-white leading-snug"
+                />
+              </div>
+            ))}
+
+            <button
+              type="button"
+              onClick={addLanguage}
+              className="w-full py-1.5 border border-dashed border-slate-300 hover:border-sky-500 text-slate-600 hover:text-sky-700 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Language</span>
+            </button>
           </div>
         )}
       </div>
@@ -1559,43 +1625,43 @@ export default function ChineseCvEditor({
           activeOpenId === 'cn_references' ? 'border-blue-400 bg-white ring-2 ring-blue-100' : 'border-slate-200 bg-slate-50/80'
         } ${!showReferences ? 'opacity-65' : ''}`}
       >
-        <button
-          type="button"
+        <div
           onClick={() => toggleAccordion('cn_references')}
-          className="w-full p-3 flex items-center justify-between text-left cursor-pointer"
+          className="w-full p-3 flex items-center justify-between gap-2 text-left cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-teal-600" />
-            <div>
-              <div className="text-xs font-bold text-slate-800">
-                8. {[labels.referencesZh, labels.referencesEn].filter(Boolean).join(' / ') || 'References'}
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <Users className="w-4 h-4 text-teal-600 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                <span className="text-xs font-bold text-slate-800">8.</span>
+                <input
+                  type="text"
+                  value={labels.referencesZh}
+                  onChange={(e) => updateLabel('referencesZh', e.target.value)}
+                  placeholder="推荐人"
+                  title="Click to edit primary heading"
+                  className="w-24 sm:w-28 text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
+                <span className="text-xs text-slate-400">/</span>
+                <input
+                  type="text"
+                  value={labels.referencesEn}
+                  onChange={(e) => updateLabel('referencesEn', e.target.value)}
+                  placeholder="References"
+                  title="Click to edit secondary heading"
+                  className="flex-1 min-w-[90px] text-xs font-bold text-slate-800 bg-white/80 hover:bg-white focus:bg-white px-1.5 py-0.5 rounded border border-dashed border-slate-300 focus:border-blue-500 focus:outline-hidden"
+                />
               </div>
-              <div className="text-[10px] text-slate-400">
-                {showReferences ? `${chineseReferences.length} referee(s) • Visible` : 'Hidden (toggle ON above or add a referee)'}
+              <div className="text-[10px] text-slate-400 mt-0.5">
+                {showReferences ? `${chineseReferences.length} referee(s) • Visible` : 'Hidden (toggle ON above)'} • Click title above to rename
               </div>
             </div>
           </div>
-          <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${activeOpenId === 'cn_references' ? 'rotate-90' : ''}`} />
-        </button>
+          <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${activeOpenId === 'cn_references' ? 'rotate-90' : ''}`} />
+        </div>
 
         {activeOpenId === 'cn_references' && (
           <div className="p-3 border-t border-slate-100 space-y-2.5 text-xs">
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                value={labels.referencesZh}
-                onChange={(e) => updateLabel('referencesZh', e.target.value)}
-                placeholder="Primary heading (e.g. 推荐人)"
-                className="text-xs font-bold px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-              <input
-                type="text"
-                value={labels.referencesEn}
-                onChange={(e) => updateLabel('referencesEn', e.target.value)}
-                placeholder="Secondary heading (e.g. References)"
-                className="text-xs px-2.5 py-1 rounded border border-dashed border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 focus:outline-hidden"
-              />
-            </div>
 
             {chineseReferences.map((ref, idx) => (
               <div key={ref.id || idx} className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">

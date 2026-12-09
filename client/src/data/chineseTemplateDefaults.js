@@ -81,10 +81,18 @@ export const CHINESE_CV_FALLBACKS = {
       gpaHonors: 'GPA: 3.82 / 4.0 • National Scholarship Recipient'
     }
   ],
-  chineseSkillsLanguages: {
-    tools: 'Git, Linux, Docker, AWS/Aliyun, Figma, Jira, Postman, SQL/NoSQL',
-    languages: 'Mandarin Chinese (Native / HSK 6), English (Fluent / IELTS 7.5)'
-  },
+  chineseLanguages: [
+    {
+      id: 'cn_lang_1',
+      label: '英语 / English',
+      proficiency: 'Full Professional Proficiency (C1/C2 — technical documentation, international communication)'
+    },
+    {
+      id: 'cn_lang_2',
+      label: '中文 / Mandarin Chinese',
+      proficiency: 'Conversational / Working Knowledge (Pinyin typing and everyday communication)'
+    }
+  ],
   chineseExtracurricular: [
     {
       id: 'cn_act_1',
@@ -110,6 +118,8 @@ export const CHINESE_CV_FALLBACKS = {
   chineseLabels: {
     targetRoleLabel: '求职意向 / Target Role',
     wechatLabel: '微信',
+    linkedinLabel: '',
+    githubLabel: '',
     dobLabel: 'DOB',
     nationalityLabel: 'Nationality',
     summaryZh: '个人优势',
@@ -122,10 +132,8 @@ export const CHINESE_CV_FALLBACKS = {
     projectsEn: 'Project Experience',
     educationZh: '教育经历',
     educationEn: 'Education',
-    skillsZh: '技能与语言',
-    skillsEn: 'Skills & Languages',
-    toolsLabel: '工具与技术 / Tools',
-    languagesLabel: '语言能力 / Languages',
+    skillsZh: '语言能力',
+    skillsEn: 'Languages',
     extracurricularZh: '校园与社会实践',
     extracurricularEn: 'Extracurricular & Leadership Activities',
     referencesZh: '推荐人',
@@ -184,7 +192,7 @@ export const CHINESE_DEMO = {
   projects: CHINESE_CV_FALLBACKS.projects,
   chineseEducation: CHINESE_CV_FALLBACKS.chineseEducation,
   chineseExtracurricular: CHINESE_CV_FALLBACKS.chineseExtracurricular,
-  chineseSkillsLanguages: CHINESE_CV_FALLBACKS.chineseSkillsLanguages,
+  chineseLanguages: CHINESE_CV_FALLBACKS.chineseLanguages,
   chineseReferences: CHINESE_CV_FALLBACKS.chineseReferences,
   chineseLabels: { ...CHINESE_CV_FALLBACKS.chineseLabels }
 };
@@ -244,6 +252,28 @@ export function resolveChineseCvData(cvData = {}) {
       }))
     : CHINESE_CV_FALLBACKS.chineseWorkExperience;
 
+  // Migrate legacy chineseSkillsLanguages into chineseLanguages array if present
+  const resolvedLanguages = Array.isArray(cvData.chineseLanguages)
+    ? cvData.chineseLanguages
+    : cvData.chineseSkillsLanguages
+    ? [
+        cvData.chineseSkillsLanguages.tools
+          ? {
+              id: 'cn_lang_migrated_1',
+              label: cvData.chineseLabels?.toolsLabel || '英语 / English',
+              proficiency: cvData.chineseSkillsLanguages.tools
+            }
+          : null,
+        cvData.chineseSkillsLanguages.languages
+          ? {
+              id: 'cn_lang_migrated_2',
+              label: cvData.chineseLabels?.languagesLabel || '中文 / Mandarin Chinese',
+              proficiency: cvData.chineseSkillsLanguages.languages
+            }
+          : null
+      ].filter(Boolean)
+    : CHINESE_CV_FALLBACKS.chineseLanguages;
+
   return {
     personal: {
       fullName: personal.fullName || 'YOUR NAME',
@@ -252,6 +282,8 @@ export function resolveChineseCvData(cvData = {}) {
       mobile: personal.mobile || '',
       email: personal.email || '',
       wechatId: personal.wechatId || '',
+      linkedin: personal.linkedin || '',
+      github: personal.github || '',
       nationality: personal.nationality || '',
       address: personal.address || '',
       dateOfBirth: personal.dateOfBirth || '',
@@ -279,7 +311,7 @@ export function resolveChineseCvData(cvData = {}) {
     chineseExtracurricular: Array.isArray(cvData.chineseExtracurricular)
       ? cvData.chineseExtracurricular
       : CHINESE_CV_FALLBACKS.chineseExtracurricular,
-    chineseSkillsLanguages: cvData.chineseSkillsLanguages || CHINESE_CV_FALLBACKS.chineseSkillsLanguages,
+    chineseLanguages: resolvedLanguages,
     chineseReferences: Array.isArray(cvData.chineseReferences)
       ? cvData.chineseReferences
       : CHINESE_CV_FALLBACKS.chineseReferences,

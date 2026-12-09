@@ -49,7 +49,9 @@
   font-family: "EB Garamond", Garamond, "Times New Roman", serif;
 }
 .font-chinese-sans {
-  font-family: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", Arial, sans-serif;
+  font-family: "Plus Jakarta Sans", "Inter", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Print styling for professional A4 output */

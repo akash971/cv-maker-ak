@@ -72,18 +72,6 @@ export default function PreviewPanel({
     setCustomZoom(100);
   };
 
-  const handlePrint = () => {
-    const originalTitle = document.title;
-    const safeName = (sanitizedCvData.personal?.fullName || 'Curriculum_Vitae').trim().replace(/[^a-zA-Z0-9_\-\s]/g, '').replace(/\s+/g, '_');
-    document.title = `${safeName}_CV`;
-
-    window.print();
-
-    setTimeout(() => {
-      document.title = originalTitle;
-    }, 1500);
-  };
-
   const handleDownloadJson = () => {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(sanitizedCvData, null, 2));
     const downloadAnchor = document.createElement('a');
@@ -188,7 +176,6 @@ export default function PreviewPanel({
           {/* Dedicated Download CV Menu (PDF & Word .docx) */}
           <DownloadCvMenu
             cvData={cvData}
-            onDownloadPdf={handlePrint}
             onDownloadJson={handleDownloadJson}
             compact
           />

@@ -6,7 +6,7 @@ import Class5GuideModal from './components/Class5GuideModal';
 import SavedCvsModal from './components/SavedCvsModal';
 import MobileBottomNav from './components/MobileBottomNav';
 import { BANGLADESHI_DEMO } from './data/defaultTemplates';
-import { preProcessCvData } from './utils/cvPreProcessor';
+import { exportCvAsPdf } from './utils/exportPdf';
 
 export default function App() {
   const [cvData, setCvData] = useState(() => {
@@ -47,17 +47,13 @@ export default function App() {
     }
   });
 
-  const handleTriggerPrint = () => {
-    const originalTitle = document.title;
-    const cleanData = preProcessCvData(cvData);
-    const safeName = (cleanData.personal?.fullName || 'Curriculum_Vitae').trim().replace(/[^a-zA-Z0-9_\-\s]/g, '').replace(/\s+/g, '_');
-    document.title = `${safeName}_CV`;
-
-    window.print();
-
-    setTimeout(() => {
-      document.title = originalTitle;
-    }, 1500);
+  const handleTriggerPrint = async () => {
+    try {
+      await exportCvAsPdf(cvData);
+    } catch (err) {
+      console.error('Direct PDF export failed:', err);
+      alert('Could not generate PDF file. Please try again.');
+    }
   };
 
   // Auto-save draft to local storage on change

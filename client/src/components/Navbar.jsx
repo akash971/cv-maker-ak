@@ -42,19 +42,6 @@ export default function Navbar({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [mobileMenuOpen]);
 
-  const handlePrint = () => {
-    const originalTitle = document.title;
-    const cleanData = preProcessCvData(cvData);
-    const safeName = (cleanData.personal?.fullName || 'Curriculum_Vitae').trim().replace(/[^a-zA-Z0-9_\-\s]/g, '').replace(/\s+/g, '_');
-    document.title = `${safeName}_CV`;
-
-    window.print();
-
-    setTimeout(() => {
-      document.title = originalTitle;
-    }, 1500);
-  };
-
   const handleExportJson = () => {
     const cleanData = preProcessCvData(cvData);
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(cleanData, null, 2));
@@ -213,7 +200,6 @@ export default function Navbar({
         {/* Dedicated Download CV Menu (PDF & Word .docx) */}
         <DownloadCvMenu
           cvData={cvData}
-          onDownloadPdf={handlePrint}
           onDownloadJson={handleExportJson}
         />
 

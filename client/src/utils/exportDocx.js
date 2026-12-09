@@ -74,6 +74,8 @@ const NO_BORDERS = {
 function makeSectionHeading(title, accentHex, shaded = false) {
   if (shaded) {
     return new Paragraph({
+      keepNext: true,
+      keepLines: true,
       spacing: { before: 180, after: 80 },
       shading: { type: ShadingType.CLEAR, fill: accentHex },
       children: [
@@ -88,6 +90,8 @@ function makeSectionHeading(title, accentHex, shaded = false) {
   }
 
   return new Paragraph({
+    keepNext: true,
+    keepLines: true,
     spacing: { before: 160, after: 70 },
     border: {
       bottom: { style: BorderStyle.SINGLE, size: 10, color: accentHex }
@@ -105,6 +109,7 @@ function makeSectionHeading(title, accentHex, shaded = false) {
 
 function makeBullet(text, font = 'Calibri', size = 19) {
   return new Paragraph({
+    keepLines: true,
     spacing: { before: 20, after: 30 },
     indent: { left: 260, hanging: 140 },
     children: [
@@ -128,6 +133,8 @@ function makeRightAlignedHeaderRow(leftRuns, rightText, font = 'Calibri') {
     );
   }
   return new Paragraph({
+    keepNext: true,
+    keepLines: true,
     spacing: { before: 90, after: 30 },
     tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }],
     children

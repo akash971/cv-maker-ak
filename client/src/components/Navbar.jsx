@@ -1,7 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { 
   FileText, 
-  Printer, 
   HelpCircle, 
   FolderOpen, 
   Upload, 
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react';
 
 import { preProcessCvData } from '../utils/cvPreProcessor';
+import DownloadCvMenu from './Common/DownloadCvMenu';
 
 export default function Navbar({ 
   cvData, 
@@ -210,15 +210,12 @@ export default function Navbar({
           <span>Export</span>
         </button>
 
-        {/* Primary Print / Save PDF Button */}
-        <button
-          onClick={handlePrint}
-          className="flex items-center gap-1.5 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-extrabold shadow-sm transition cursor-pointer active:scale-95"
-        >
-          <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <span className="hidden sm:inline">🖨️ Print / Save PDF</span>
-          <span className="sm:hidden">PDF</span>
-        </button>
+        {/* Dedicated Download CV Menu (PDF & Word .docx) */}
+        <DownloadCvMenu
+          cvData={cvData}
+          onDownloadPdf={handlePrint}
+          onDownloadJson={handleExportJson}
+        />
 
         {/* Mobile More Options Dropdown Toggle */}
         <div className="relative lg:hidden" ref={menuRef}>

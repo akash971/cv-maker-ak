@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ZoomIn, ZoomOut, Printer, Download } from 'lucide-react';
+import { ZoomIn, ZoomOut, Download } from 'lucide-react';
 import BangladeshiTemplate from './BangladeshiTemplate';
 import InternationalTemplate from './InternationalTemplate';
 import ChineseTemplate from './ChineseTemplate';
+import DownloadCvMenu from '../Common/DownloadCvMenu';
 import { preProcessCvData } from '../../utils/cvPreProcessor';
 
 export default function PreviewPanel({ 
@@ -184,16 +185,13 @@ export default function PreviewPanel({
             </button>
           </div>
 
-          {/* Quick Print Button */}
-          <button
-            onClick={handlePrint}
-            className="flex items-center gap-1 bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold shadow-xs transition cursor-pointer active:scale-95"
-            title="Print or Save as PDF"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Print PDF</span>
-            <span className="sm:hidden">PDF</span>
-          </button>
+          {/* Dedicated Download CV Menu (PDF & Word .docx) */}
+          <DownloadCvMenu
+            cvData={cvData}
+            onDownloadPdf={handlePrint}
+            onDownloadJson={handleDownloadJson}
+            compact
+          />
 
           {/* Download JSON backup (desktop) */}
           <button

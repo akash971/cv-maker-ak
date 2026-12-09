@@ -164,6 +164,8 @@ export async function exportCvAsPdf(cvData) {
 
     const captureOptions = {
       pixelRatio,
+      width: sheet.offsetWidth,
+      height: sheet.scrollHeight,
       backgroundColor: '#ffffff',
       cacheBust: true,
       filter: (node) => {

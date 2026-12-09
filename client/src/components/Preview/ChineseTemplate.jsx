@@ -389,8 +389,8 @@ export default function ChineseTemplate({ cvData, activeSectionId }) {
             <div className="space-y-2.5">
               {chineseWorkExperience.map((work, idx) => (
                 <div key={work.id || idx} className="break-inside-avoid">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <div className="flex flex-wrap items-baseline gap-x-1.5">
+                  <div className="flex items-start justify-between gap-2 leading-snug">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 flex-1 min-w-0">
                       <span className="font-bold text-slate-950 text-[9.6pt] tracking-tight">
                         {work.company}
                       </span>
@@ -407,13 +407,13 @@ export default function ChineseTemplate({ cvData, activeSectionId }) {
                       )}
                     </div>
                     {work.period && (
-                      <span className="text-[8pt] font-semibold text-slate-600 bg-slate-100 px-1.5 py-[1px] rounded shrink-0 tabular-nums">
+                      <span className="text-[8pt] font-semibold text-slate-600 bg-slate-100 px-1.5 py-[1px] rounded shrink-0 tabular-nums mt-0.5">
                         {work.period}
                       </span>
                     )}
                   </div>
                   {Array.isArray(work.bullets) && work.bullets.filter(Boolean).length > 0 && (
-                    <ul className="mt-1 space-y-0.5 text-slate-700 pl-1">
+                    <ul className="mt-1.5 space-y-0.5 text-slate-700 pl-1">
                       {work.bullets.filter(Boolean).map((b, bIdx) => (
                         <li key={bIdx} className="flex items-start gap-1.5">
                           <span
@@ -444,8 +444,8 @@ export default function ChineseTemplate({ cvData, activeSectionId }) {
             <div className="space-y-2.5">
               {projects.map((proj, idx) => (
                 <div key={proj.id || idx} className="break-inside-avoid">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <div className="flex flex-wrap items-baseline gap-x-1.5">
+                  <div className="flex items-start justify-between gap-2 leading-snug">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 flex-1 min-w-0">
                       <span className="font-bold text-slate-950 text-[9.6pt] tracking-tight">
                         {proj.name}
                       </span>
@@ -459,13 +459,13 @@ export default function ChineseTemplate({ cvData, activeSectionId }) {
                       )}
                     </div>
                     {proj.timeline && (
-                      <span className="text-[8pt] font-semibold text-slate-600 bg-slate-100 px-1.5 py-[1px] rounded shrink-0 tabular-nums">
+                      <span className="text-[8pt] font-semibold text-slate-600 bg-slate-100 px-1.5 py-[1px] rounded shrink-0 tabular-nums mt-0.5">
                         {proj.timeline}
                       </span>
                     )}
                   </div>
                   {Array.isArray(proj.outcomes) && proj.outcomes.filter(Boolean).length > 0 && (
-                    <ul className="mt-1 space-y-0.5 text-slate-700 pl-1">
+                    <ul className="mt-1.5 space-y-0.5 text-slate-700 pl-1">
                       {proj.outcomes.filter(Boolean).map((o, oIdx) => (
                         <li key={oIdx} className="flex items-start gap-1.5">
                           <span
@@ -496,8 +496,8 @@ export default function ChineseTemplate({ cvData, activeSectionId }) {
             <div className="space-y-1.5">
               {chineseEducation.map((edu, idx) => (
                 <div key={edu.id || idx}>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <div className="flex flex-wrap items-baseline gap-x-1.5">
+                  <div className="flex items-start justify-between gap-2 leading-snug">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 flex-1 min-w-0">
                       <span className="font-bold text-slate-950 text-[9.5pt]">{edu.university}</span>
                       {edu.degreeMajor && (
                         <>
@@ -507,7 +507,7 @@ export default function ChineseTemplate({ cvData, activeSectionId }) {
                       )}
                     </div>
                     {edu.timeline && (
-                      <span className="text-[8pt] font-semibold text-slate-600 bg-slate-100 px-1.5 py-[1px] rounded shrink-0 tabular-nums">
+                      <span className="text-[8pt] font-semibold text-slate-600 bg-slate-100 px-1.5 py-[1px] rounded shrink-0 tabular-nums mt-0.5">
                         {edu.timeline}
                       </span>
                     )}
@@ -536,8 +536,8 @@ export default function ChineseTemplate({ cvData, activeSectionId }) {
             <div className="space-y-2">
               {chineseExtracurricular.map((act, idx) => (
                 <div key={act.id || idx} className="break-inside-avoid">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <div className="flex flex-wrap items-baseline gap-x-1.5">
+                  <div className="flex items-start justify-between gap-2 leading-snug">
+                    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 flex-1 min-w-0">
                       <span className="font-bold text-slate-950 text-[9.5pt]">{act.organization}</span>
                       {act.role && (
                         <>
@@ -549,13 +549,13 @@ export default function ChineseTemplate({ cvData, activeSectionId }) {
                       )}
                     </div>
                     {act.period && (
-                      <span className="text-[8pt] font-semibold text-slate-600 bg-slate-100 px-1.5 py-[1px] rounded shrink-0 tabular-nums">
+                      <span className="text-[8pt] font-semibold text-slate-600 bg-slate-100 px-1.5 py-[1px] rounded shrink-0 tabular-nums mt-0.5">
                         {act.period}
                       </span>
                     )}
                   </div>
                   {Array.isArray(act.bullets) && act.bullets.filter(Boolean).length > 0 && (
-                    <ul className="mt-0.5 space-y-0.5 text-slate-700 pl-1">
+                    <ul className="mt-1.5 space-y-0.5 text-slate-700 pl-1">
                       {act.bullets.filter(Boolean).map((b, bIdx) => (
                         <li key={bIdx} className="flex items-start gap-1.5">
                           <span
